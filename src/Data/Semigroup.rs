@@ -14,6 +14,24 @@ pub fn Data_Semigroup_concatString(mut a0: String, a1: String) -> String {
 
 pub fn Data_Semigroup_concatArray(a0: crate::UnknownType, a1: crate::UnknownType) -> crate::UnknownType {
     match (a0, a1) {
+        (crate::Value::Int32Array(l), crate::Value::Int32Array(r)) => {
+            if l.is_empty() {
+                return crate::Value::Int32Array(r);
+            }
+            if r.is_empty() {
+                return crate::Value::Int32Array(l);
+            }
+            let mut vec = match Rc::try_unwrap(l) {
+                Ok(v) => v,
+                Err(shared) => {
+                    let mut v = Vec::with_capacity(shared.len() + r.len());
+                    v.extend_from_slice(&shared);
+                    v
+                }
+            };
+            vec.extend_from_slice(&r);
+            crate::mk_int32_array(vec)
+        }
         (crate::Value::IntArray(l), crate::Value::IntArray(r)) => {
             if l.is_empty() {
                 return crate::Value::IntArray(r);
@@ -31,6 +49,24 @@ pub fn Data_Semigroup_concatArray(a0: crate::UnknownType, a1: crate::UnknownType
             };
             vec.extend_from_slice(&r);
             crate::mk_int_array(vec)
+        }
+        (crate::Value::NumberArray(l), crate::Value::NumberArray(r)) => {
+            if l.is_empty() {
+                return crate::Value::NumberArray(r);
+            }
+            if r.is_empty() {
+                return crate::Value::NumberArray(l);
+            }
+            let mut vec = match Rc::try_unwrap(l) {
+                Ok(v) => v,
+                Err(shared) => {
+                    let mut v = Vec::with_capacity(shared.len() + r.len());
+                    v.extend_from_slice(&shared);
+                    v
+                }
+            };
+            vec.extend_from_slice(&r);
+            crate::mk_number_array(vec)
         }
         (crate::Value::Array(l), crate::Value::Array(r)) => {
             if l.is_empty() {
